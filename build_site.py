@@ -19,7 +19,7 @@ CATS=[('company-registry','Company Registry','COMPANY','Registration of companie
 SMAP={s[0]:s[1] for s in C['S']}
 def wa(msg): return 'https://wa.me/%s?text=%s'%(WA,urllib.parse.quote(msg))
 def d(s): return datetime.datetime.strptime(s,'%d %b %Y')
-POSTS=[p for p in C['P'] if p['id']!='cctv-cabling']
+POSTS=C['P']
 POSTS.sort(key=lambda p:d(p['date']),reverse=True)
 def fixlinks(b): return re.sub(r"href=\\?['\"]#([a-z0-9-]+)\\?['\"]",r'href="/guides/\1/"',b)
 CSS=open(os.path.join(HERE,'assets_src','style.css'),encoding='utf-8').read()
@@ -68,19 +68,48 @@ def lst(items):
 def guide_card(p):
     return f'<a class="card gc" href="/guides/{p["id"]}/"><span class="tag">{E(p["tag"])}</span><h3>{E(p["title"])}</h3><p>{E(p["ex"])}</p><span class="more">Read the guide &rarr;</span></a>'
 # ---------- HOME
-steps=[('1','Register','/services/company-registry/','Company or business name, directors, shares and returns.','t1'),('2','Be tax compliant','/services/tax-compliance/','KRA PIN, eTIMS and returns.','t2'),('3','Get NCA registered','/services/nca/','Contractor registration, upgrades and renewals.','t3'),('4','Qualify for AGPO','/guides/agpo-explained/','For eligible youth, women and PWD-owned businesses.','t4')]
-tiles=''.join(f'<a class="card tile" href="/services/{s}/"><h3>{E(n)}</h3><p>{E(i.split(".")[0])}.</p><span class="more">Explore &rarr;</span></a>' for s,n,k,i,t in CATS)
-home=f'''<section class="hero"><div class="w"><p class="eyebrow">{TAG}</p><h1>Tender-ready, <span>step by step.</span></h1>
-<p class="lead">Company registration, tax compliance, NCA and AGPO support, plus NTSA services. We prepare, check and file with you, so you can focus on your business.</p>{cta('Hello JC Consultancy, I would like help getting tender-ready.')}</div></section>
-<section><div class="w"><h2>The path to your first tender</h2><p class="sub">Four steps, one team.</p><div class="grid">'''+''.join(f'<a class="card step {c}" href="{u}"><span class="num">{n}</span><h3>{E(t)}</h3><p>{E(x)}</p></a>' for n,t,u,x,c in steps)+f'''</div></div></section>
-<section class="soft"><div class="w"><h2>Our services</h2><p class="sub">Choose a category to see what we offer.</p><div class="grid g5">{tiles}</div></div></section>
-<section><div class="w"><h2>Why work with us</h2><div class="grid">
-<div class="card"><h3>Founder-led</h3><p>Your work is led by Philip Ndung’u, a Computer Science graduate with more than a decade of professional ICT experience.</p></div>
-<div class="card"><h3>Serving clients since 2019</h3><p>Company registry, NCA and NTSA are the services our clients ask for most.</p></div>
-<div class="card"><h3>Built on official sources</h3><p>Our guides are written from BRS and NCA documents, with the source named on each page.</p></div>
-<div class="card"><h3>Checked before filing</h3><p>We review your documents against the requirements before anything is submitted.</p></div></div></div></section>
-<section class="soft"><div class="w"><h2>Latest guides</h2><p class="sub">Plain-language guides built from official documents.</p><div class="grid g3">{''.join(guide_card(p) for p in POSTS[:6])}</div><p style="margin-top:22px"><a class="btn n" href="/guides/">See all guides</a></p></div></section>'''+cband('Hello JC Consultancy, I would like help getting tender-ready.')
-page('/',f'{NAME} | Company registry, tax, NCA and NTSA services in Kenya','Company registration, KRA and tax compliance, NCA contractor services, AGPO support and NTSA services across Kenya. Compliance made simple.',home,[ORG])
+service_home = [
+    ("company-registry", "Company Registry", "Start with the right legal structure.", "Business names, companies and LLPs, plus changes to company records and official filings.", "01", "registry"),
+    ("directors-shareholders", "Directors & Shareholders", "Keep your company records current.", "Director appointments, shareholder changes, share allocations and related filings.", "02", "people"),
+    ("tax-compliance", "Tax & Compliance", "Stay on top of your obligations.", "Selected KRA services, tax compliance and AGPO application support.", "03", "tax"),
+    ("nca", "NCA Services", "Move your construction business forward.", "Contractor registration, class upgrades, licence renewals and accreditation.", "04", "nca"),
+    ("ntsa", "NTSA Services", "Get help with your motoring paperwork.", "Driving licences, logbooks, transfers and vehicle inspection bookings.", "05", "ntsa"),
+]
+service_panels = ''.join(
+    f'''<a class="home-service hs-{kind}" href="/services/{slug}/">
+      <span class="hs-index">{num} / 05</span>
+      <div class="hs-copy"><h3>{E(name)}</h3><p class="hs-kicker">{E(kicker)}</p><p>{E(desc)}</p><span class="hs-link">Explore service <span aria-hidden="true">&rarr;</span></span></div>
+      <div class="hs-art" aria-hidden="true"><span class="hs-art-orbit"></span><span class="hs-art-mark">{num}</span><span class="hs-art-caption">{E(name.upper())}</span></div>
+    </a>'''
+    for slug, name, kicker, desc, num, kind in service_home
+)
+home=f'''<section class="home-hero"><div class="w home-hero-grid">
+  <div class="home-hero-copy"><p class="eyebrow">{TAG}</p><h1>Make your next business move <span>with confidence.</span></h1>
+  <p class="home-lead">From registration to regulatory compliance, get clear guidance and practical support for doing business in Kenya.</p>
+  <div class="home-actions">{cta('Hello JC Consultancy, I would like to discuss my business requirements.','Talk to our team')}<a class="home-text-link" href="/services/">Explore our services <span aria-hidden="true">&rarr;</span></a></div>
+  <p class="home-trust">Practical guidance. Careful document checks. Support through the process.</p></div>
+  <div class="hero-showcase" aria-label="Our approach to business compliance">
+    <div class="showcase-top"><span class="showcase-dot"></span><span>YOUR BUSINESS CHECKLIST</span><span class="showcase-count">01—04</span></div>
+    <div class="showcase-title">A clearer path<br>to getting it done.</div>
+    <div class="showcase-list">
+      <div><span class="showcase-no">01</span><span><b>Register</b><small>Choose and establish your business structure</small></span><span class="showcase-tick">&#10003;</span></div>
+      <div><span class="showcase-no">02</span><span><b>Stay compliant</b><small>Understand your tax and filing obligations</small></span><span class="showcase-tick">&#10003;</span></div>
+      <div><span class="showcase-no">03</span><span><b>Meet requirements</b><small>Navigate licences and regulatory processes</small></span><span class="showcase-tick">&#10003;</span></div>
+      <div><span class="showcase-no">04</span><span><b>Move forward</b><small>Focus on running and growing your business</small></span><span class="showcase-tick">&#10003;</span></div>
+    </div>
+    <div class="showcase-foot"><span>JC CONSULTANCY SERVICES</span><span>COMPLIANCE MADE SIMPLE.</span></div>
+  </div>
+</div></section>
+<section class="home-intro"><div class="w intro-grid"><p class="section-label">HOW WE HELP</p><div><h2>Less confusion.<br><span>More room to grow.</span></h2><p class="home-intro-text">Business requirements can feel complicated. We help you understand what is needed, prepare the right documents and navigate the process with greater confidence.</p></div></div></section>
+<section class="home-services"><div class="w"><div class="section-heading"><div><p class="section-label">OUR SERVICES</p><h2>Support for the steps<br>that matter.</h2></div><p>Explore our service areas and find the support that fits your business or personal requirements.</p></div><div class="home-service-list">{service_panels}</div></div></section>
+<section class="home-process"><div class="w"><div class="section-heading"><div><p class="section-label">A SIMPLE PROCESS</p><h2>Know what happens next.</h2></div><p>We keep the process straightforward, from your first enquiry to the next update.</p></div><div class="process-grid">
+  <div class="process-item"><span>01</span><h3>Tell us what you need</h3><p>Share your requirements with us by WhatsApp, phone or email.</p></div>
+  <div class="process-item"><span>02</span><h3>We review and guide you</h3><p>We explain the applicable requirements and what documents to prepare.</p></div>
+  <div class="process-item"><span>03</span><h3>We help you move forward</h3><p>We assist with preparation and filing, and keep you informed.</p></div>
+</div></div></section>
+<section class="home-guides"><div class="w"><div class="section-heading"><div><p class="section-label">KNOWLEDGE & RESOURCES</p><h2>Clear answers.<br>Useful guidance.</h2></div><p>Explore practical guides to Kenyan business registration, licensing and compliance.</p></div><div class="grid g3 home-guide-grid">{''.join(guide_card(p) for p in POSTS[:3])}</div><a class="home-text-link guide-all" href="/guides/">Browse all guides <span aria-hidden="true">&rarr;</span></a></div></section>
+<section class="home-cta"><div class="w home-cta-inner"><p class="section-label">LET'S GET STARTED</p><h2>What would you like<br>to get done?</h2><p>Tell us what you need. We'll help you understand the next steps.</p>{cta('Hello JC Consultancy, I would like help with my business requirements.','Start a conversation')}</div></section>'''
+page('/',f'{NAME} | Business registration and compliance services in Kenya','Business and company registration, selected KRA services, NCA contractor registration and NTSA support in Kenya. JC Consultancy Services makes compliance simple.',home,[ORG])
 # ---------- SERVICES
 hub=''.join(f'<a class="card tile" href="/services/{s}/"><h3>{E(n)}</h3><p>{E(i)}</p><span class="more">{len([x for x in SMAP[n] if x[0]!="#"])} services &rarr;</span></a>' for s,n,k,i,t in CATS)
 page('/services/',f'Services | {NAME}','Company registry, directors and shareholders, tax and compliance, NCA and NTSA services in Kenya.',f'<section class="pg"><div class="w">{crumbs([("Home","/"),("Services",None)])}<h1>Our services</h1><p class="lead2">Five service areas, one team. Choose a category to see everything we handle.</p><div class="grid g3">{hub}</div><p class="note">More services are on the way, so keep checking.</p></div></section>'+cband('Hello JC Consultancy, I would like to ask about your services.'))
