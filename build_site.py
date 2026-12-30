@@ -19,7 +19,7 @@ CATS=[('company-registry','Company Registry','COMPANY','Registration of companie
 SMAP={s[0]:s[1] for s in C['S']}
 def wa(msg): return 'https://wa.me/%s?text=%s'%(WA,urllib.parse.quote(msg))
 def d(s): return datetime.datetime.strptime(s,'%d %b %Y')
-POSTS=C['P']
+POSTS=[p for p in C['P'] if p['id']!='cctv-cabling']
 POSTS.sort(key=lambda p:d(p['date']),reverse=True)
 def fixlinks(b): return re.sub(r"href=\\?['\"]#([a-z0-9-]+)\\?['\"]",r'href="/guides/\1/"',b)
 CSS=open(os.path.join(HERE,'assets_src','style.css'),encoding='utf-8').read()
@@ -32,21 +32,27 @@ def head(title,desc,path,jsonld=None,og='/assets/og.png'):
 <meta property="og:type" content="website"><meta property="og:site_name" content="{NAME}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{can}"><meta property="og:image" content="{URL}{og}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><meta name="theme-color" content="#2b2668">
 <link rel="stylesheet" href="/assets/style.css">{j}</head><body>'''
+NAVI=[('/tools/nca-class-checker/','NCA class checker'),('/tools/compare-nca-classes/','Compare NCA classes'),('/services/nca/','NCA services')]
 def header():
     sv=''.join(f'<a href="/services/{s}/">{E(n)}</a>' for s,n,k,i,t in CATS)
-    return f'''<a class="skip" href="#main">Skip to content</a><header class="hd"><div class="w hdin"><a class="brand" href="/"><img src="/assets/logo.png" alt="{NAME}" width="109" height="60"></a>
-<button class="navbtn" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+    nt=''.join(f'<a href="{u}">{E(t)}</a>' for u,t in NAVI)
+    return f'''<a class="skip" href="#main">Skip to content</a><header class="hd"><div class="hdin"><a class="brand" href="/"><img src="/assets/logo.png" alt="{NAME}" width="80" height="44"></a>
 <nav class="nav" id="nav"><a href="/">Home</a>
 <div class="dd"><a href="/services/" class="ddt">Services <small>&#9662;</small></a><div class="menu"><a href="/services/">All services</a>{sv}</div></div>
+<div class="dd"><a href="/tools/compare-nca-classes/" class="ddt">NCA tools <small>&#9662;</small></a><div class="menu">{nt}</div></div>
 <a href="/guides/">Guides</a>
-<div class="dd"><a href="/about/" class="ddt">About <small>&#9662;</small></a><div class="menu"><a href="/about/">Our story</a><a href="/about/founder/">Meet the founder</a><a href="/faq/">FAQs</a></div></div>
-<a href="/contact/">Contact</a><a class="btn g sm" href="/contact/">Get a quote</a></nav></div></header><main id="main">'''
+<div class="dd"><a href="/about/" class="ddt">About <small>&#9662;</small></a><div class="menu"><a href="/about/">Our story</a><a href="/about/founder/">Meet the founder</a></div></div>
+<a href="/faq/">FAQs</a><a href="/contact/">Contact</a><a class="btn g mq" href="/contact/">Get a quote</a></nav>
+<a class="btn g sm hq" href="/contact/">Get a quote</a><button class="navbtn" aria-label="Open menu" aria-expanded="false">&#9776;</button></div></header><main id="main">'''
+POP=[p for p in POSTS if p['id'] in ('register-company','nca-upgrade','agpo-explained','company-registry-documents','nca-license-renewal','kra-pin-etims')]
 def footer():
     sv=''.join(f'<li><a href="/services/{s}/">{E(n)}</a></li>' for s,n,k,i,t in CATS)
-    return f'''</main><footer class="ft"><div class="w fgrid"><div><b>{NAME}</b><p>{TAG}<br>Serving clients across Kenya since 2019.</p><p><a href="{wa('Hello JC Consultancy, I would like some help.')}" target="_blank" rel="noopener">WhatsApp {PHONE}</a><br><a href="tel:{TEL}">Call {PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
-<div><b>Services</b><ul>{sv}</ul></div><div><b>Company</b><ul><li><a href="/about/">About</a></li><li><a href="/about/founder/">Founder</a></li><li><a href="/guides/">Guides</a></li><li><a href="/faq/">FAQs</a></li><li><a href="/contact/">Contact</a></li></ul></div>
-<div><b>Legal</b><ul><li><a href="/privacy/">Privacy policy</a></li><li><a href="/terms/">Terms and disclaimer</a></li></ul></div></div>
-<div class="w disc">Independent consultancy. Not affiliated with KRA, NCA, NTSA, BRS or eCitizen; we assist clients with their applications. Fees charged by government bodies are separate from our fees. Requirements and fees can change, so confirm current details with us or the relevant authority.<br>&copy; 2026 {NAME}. All rights reserved.</div></footer>
+    nt=''.join(f'<li><a href="{u}">{E(t)}</a></li>' for u,t in NAVI[:2])
+    gd=''.join(f'<li><a href="/guides/{p["id"]}/">{E(p["title"].split(":")[0])}</a></li>' for p in POP)
+    return f'''</main><footer class="ft"><div class="w"><p class="fn">{NAME} is an independent consultancy and is not affiliated with KRA, NCA, NTSA, BRS or eCitizen; we assist clients with their applications. Fees charged by government bodies are set by them and are separate from our service fee. Guides and tools are general information built from official documents and are not legal advice. Requirements, categories and fees can change, so confirm current details with us or the relevant authority. The class checker gives an estimate only: NCA alone decides your category.</p>
+<div class="fdir"><div><b>Services</b><ul>{sv}</ul></div><div><b>NCA tools</b><ul>{nt}<li><a href="/services/nca/">NCA services</a></li></ul></div><div><b>Popular guides</b><ul>{gd}<li><a href="/guides/">All guides</a></li></ul></div><div><b>Company</b><ul><li><a href="/about/">About</a></li><li><a href="/about/founder/">Founder</a></li><li><a href="/faq/">FAQs</a></li><li><a href="/contact/">Contact</a></li></ul></div>
+<div><b>Contact us</b><ul><li><a href="{wa('Hello JC Consultancy, I would like some help.')}" target="_blank" rel="noopener">WhatsApp {PHONE}</a></li><li><a href="tel:{TEL}">Call {PHONE}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li></ul></div></div>
+<div class="fbot"><span>&copy; 2026 {NAME}. All rights reserved. {TAG}</span><span><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms and disclaimer</a><a href="/sitemap.xml">Site map</a><a href="/">Kenya</a></span></div></div></footer>
 <a class="fab" href="{wa('Hello JC Consultancy, I would like some help.')}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">&#128172;</a><button class="top" aria-label="Back to top" hidden>&#8593;</button><script src="/assets/site.js" defer></script></body></html>'''
 def write(path,content):
     fp=os.path.join(OUT,path.strip('/'),'index.html') if not path.endswith('.html') else os.path.join(OUT,path.strip('/'))
@@ -67,19 +73,35 @@ def lst(items):
     return out+'</ul>'
 def guide_card(p):
     return f'<a class="card gc" href="/guides/{p["id"]}/"><span class="tag">{E(p["tag"])}</span><h3>{E(p["title"])}</h3><p>{E(p["ex"])}</p><span class="more">Read the guide &rarr;</span></a>'
-# ---------- HOME
-steps=[('1','Register','/services/company-registry/','Company or business name, directors, shares and returns.','t1'),('2','Be tax compliant','/services/tax-compliance/','KRA PIN, eTIMS and returns.','t2'),('3','Get NCA registered','/services/nca/','Contractor registration, upgrades and renewals.','t3'),('4','Qualify for AGPO','/guides/agpo-explained/','For eligible youth, women and PWD-owned businesses.','t4')]
-tiles=''.join(f'<a class="card tile" href="/services/{s}/"><h3>{E(n)}</h3><p>{E(i.split(".")[0])}.</p><span class="more">Explore &rarr;</span></a>' for s,n,k,i,t in CATS)
-home=f'''<section class="hero"><div class="w"><p class="eyebrow">{TAG}</p><h1>Tender-ready, <span>step by step.</span></h1>
-<p class="lead">Company registration, tax compliance, NCA and AGPO support, plus NTSA services. We prepare, check and file with you, so you can focus on your business.</p>{cta('Hello JC Consultancy, I would like help getting tender-ready.')}</div></section>
-<section><div class="w"><h2>The path to your first tender</h2><p class="sub">Four steps, one team.</p><div class="grid">'''+''.join(f'<a class="card step {c}" href="{u}"><span class="num">{n}</span><h3>{E(t)}</h3><p>{E(x)}</p></a>' for n,t,u,x,c in steps)+f'''</div></div></section>
-<section class="soft"><div class="w"><h2>Our services</h2><p class="sub">Choose a category to see what we offer.</p><div class="grid g5">{tiles}</div></div></section>
-<section><div class="w"><h2>Why work with us</h2><div class="grid">
-<div class="card"><h3>Founder-led</h3><p>Your work is led by Philip Ndung’u, a Computer Science graduate with more than a decade of professional ICT experience.</p></div>
-<div class="card"><h3>Serving clients since 2019</h3><p>Company registry, NCA and NTSA are the services our clients ask for most.</p></div>
-<div class="card"><h3>Built on official sources</h3><p>Our guides are written from BRS and NCA documents, with the source named on each page.</p></div>
-<div class="card"><h3>Checked before filing</h3><p>We review your documents against the requirements before anything is submitted.</p></div></div></div></section>
-<section class="soft"><div class="w"><h2>Latest guides</h2><p class="sub">Plain-language guides built from official documents.</p><div class="grid g3">{''.join(guide_card(p) for p in POSTS[:6])}</div><p style="margin-top:22px"><a class="btn n" href="/guides/">See all guides</a></p></div></section>'''+cband('Hello JC Consultancy, I would like help getting tender-ready.')
+# ---------- NCA DATA (from NCA documents) + HOME
+M=1000000
+CL=[("NCA 8",0,9,"below 10","not stated on NCA’s form",10*M,5*M,20*M,5000,2500),
+("NCA 7",10,20,"10 to 20","trade test",20*M,10*M,50*M,10000,5000),
+("NCA 6",21,35,"21 to 35","certificate in a construction-related field",50*M,20*M,100*M,15000,10000),
+("NCA 5",36,45,"36 to 45","diploma in a construction-related field",100*M,50*M,200*M,20000,12000),
+("NCA 4",46,55,"46 to 55","higher diploma in a construction-related field",200*M,100*M,300*M,25000,15000),
+("NCA 3",56,65,"56 to 65","higher diploma in a construction-related field",300*M,150*M,500*M,50000,20000),
+("NCA 2",66,80,"66 to 80","bachelor’s degree in a construction-related field",500*M,250*M,750*M,75000,25000),
+("NCA 1",81,100,"81 to 100","bachelor’s degree in a construction-related field",None,None,None,100000,30000)]
+NCAJS={"cl":[{"n":c[0],"lo":c[1],"hi":c[2],"m":c[3],"q":c[4],"lim":{"b":c[5],"s":c[6],"r":c[7]}} for c in CL]}
+def kes(v): return 'No limit' if v is None else ('KES %d million'%(v//M))
+rungs=''.join(f'<div class="rung" style="height:{70+i*17}px;background:{col}">{c[0]}<small>{"No limit" if c[5] is None else "%dM"%(c[5]//M)}</small></div>' for i,(c,col) in enumerate(zip(CL,['#00a4b5','#00ac96','#3cb46e','#8dc63f','#c8c828','#f7be1e','#f7941d','#eb6428'])))
+def panel(h,sub,links,visual='',alt=False,extra=''):
+    return f'<section class="pnl{" alt" if alt else ""}"><h2>{h}</h2><p class="ps">{sub}</p><div class="pl">{links}</div>{visual}</section>'
+def pair(slug,msg,more=None):
+    return f'<a class="btn g" href="{wa(msg)}" target="_blank" rel="noopener">Message us</a><a class="lnk" href="{more or "/services/"+slug+"/"}">Learn more &rsaquo;</a>'
+chips=lambda xs:'<div class="chs">'+''.join(f'<span>{E(x)}</span>' for x in xs)+'</div>'
+hero=f'''<section class="pnl hero"><h1>Tender-ready, step by step.</h1><p class="ps">Register. Comply. Qualify. Bid.</p><div class="pl"><a class="btn g" href="{wa('Hello JC Consultancy, I would like help getting tender-ready.')}" target="_blank" rel="noopener">Message us</a><a class="lnk" href="/services/">Explore services &rsaquo;</a></div>
+<div class="path"><a href="/services/company-registry/"><b>1</b>Register</a><a href="/services/tax-compliance/"><b>2</b>Comply</a><a href="/services/nca/"><b>3</b>Qualify</a><a href="/guides/agpo-explained/"><b>4</b>Bid</a></div></section>'''
+nca_p=panel('Know your NCA class.','Eight categories. One ladder. See where you stand.',f'<a class="btn g" href="/tools/nca-class-checker/">Check your class</a><a class="lnk" href="/tools/compare-nca-classes/">Compare classes &rsaquo;</a>',f'<div class="ladder">{rungs}</div>')
+reg_p=panel('Registered. Properly.','Companies, LLPs, business names, returns and conversions.',pair('company-registry','COMPANY: I would like help with Company Registry.'),chips(['Private company','LLP','Business name','CBO','Annual returns','Beneficial ownership','Conversions','Liquidation']),alt=True)
+t_tax=panel('Tax &amp; Compliance','KRA PIN, eTIMS and returns, done right.',pair('tax-compliance','TAX: I would like help with Tax and Compliance.'),chips(['KRA PIN','eTIMS','Individual returns','Company returns','VAT returns']))
+t_agpo=panel('AGPO. Reserved for you.','Youth, women and persons with disabilities.',f'<a class="lnk" href="/guides/agpo-youth/">Youth &rsaquo;</a><a class="lnk" href="/guides/agpo-women/">Women &rsaquo;</a><a class="lnk" href="/guides/agpo-pwd/">PWD &rsaquo;</a>',chips(['30% of public buying','Original scans','Tax compliant']))
+t_dir=panel('Directors &amp; Shareholders','Changes, shares and exits, filed correctly.',pair('directors-shareholders','DIRECTORS: I would like help with Directors and Shareholders.'),chips(['Add a director','Share allocation','Share reallocation','Director exit']))
+t_ntsa=panel('NTSA Services','Licences, logbooks and inspections.',pair('ntsa','NTSA: I would like help with NTSA services.'),chips(['Driving licence','eLogbook','Transfers','Duplicate logbook','Inspection']))
+gallery=f'<section class="pnl alt"><h2>Guides</h2><p class="ps">Plain-language guides built from official documents.</p><div class="car" id="gcar">{"".join(guide_card(p) for p in POSTS[:10])}</div><div class="cctl" data-for="gcar"><button class="cb" data-d="-1" aria-label="Previous">&lsaquo;</button><button class="cb" data-d="1" aria-label="Next">&rsaquo;</button></div><p style="margin:16px 0 0"><a class="lnk" href="/guides/">See all guides &rsaquo;</a></p></section>'
+facts='<section class="pnl"><div class="w"><div class="facts"><div><b>Founder-led</b><span>Philip Ndung’u, with over a decade in ICT</span></div><div><b>Since 2019</b><span>Serving clients across Kenya</span></div><div><b>Official sources</b><span>Guides cite BRS and NCA documents</span></div><div><b>Checked before filing</b><span>We review every document first</span></div></div></div></section>'
+home=f'<div class="promo">Not sure which NCA class fits your business?<a href="/tools/nca-class-checker/">Try the class checker &rsaquo;</a></div>'+hero+nca_p+reg_p+f'<div class="two-up">{t_tax}{t_agpo}</div><div class="two-up">{t_dir}{t_ntsa}</div>'+gallery+facts+cband('Hello JC Consultancy, I would like to get started.','Ready to start?','Message us and we will tell you what to prepare.')
 page('/',f'{NAME} | Company registry, tax, NCA and NTSA services in Kenya','Company registration, KRA and tax compliance, NCA contractor services, AGPO support and NTSA services across Kenya. Compliance made simple.',home,[ORG])
 # ---------- SERVICES
 hub=''.join(f'<a class="card tile" href="/services/{s}/"><h3>{E(n)}</h3><p>{E(i)}</p><span class="more">{len([x for x in SMAP[n] if x[0]!="#"])} services &rarr;</span></a>' for s,n,k,i,t in CATS)
@@ -94,8 +116,10 @@ for slug,name,key,intro,tags in CATS:
     rel=[p for p in POSTS if p['tag'] in tags]
     relh=f'<h2>Related guides</h2><div class="grid g3">{"".join(guide_card(p) for p in rel[:6])}</div>' if rel else ''
     wsteps=''.join(f'<div class="card"><span class="num sm">{i+1}</span><h3>{t}</h3><p>{x}</p></div>' for i,(t,x) in enumerate(work))
-    body=f'''<section class="pg"><div class="w">{crumbs([("Home","/"),("Services","/services/"),(name,None)])}<h1>{E(name)}</h1><p class="lead2">{E(intro)}</p>{cta(f"{key}: I would like help with {name}.")}
-<h2>What we offer</h2>{lst_html}<h2>How we work</h2><div class="grid">{wsteps}</div>{relh}</div></section>'''+cband(f'{key}: I would like help with {name}.')
+    sub=f'<div class="sub"><div class="subin"><b>{E(name)}</b><nav><a href="#overview">Overview</a><a href="#offer">What we offer</a><a href="#how">How we work</a>'+('<a href="#guides">Guides</a>' if rel else '')+f'</nav><a class="btn g sm" href="{wa(f"{key}: I would like help with {name}.")}" target="_blank" rel="noopener">Message us</a></div></div>'
+    relh=relh.replace('<h2>','<h2 id="guides">',1) if rel else ''
+    body=sub+f'''<section class="pg" id="overview"><div class="w">{crumbs([("Home","/"),("Services","/services/"),(name,None)])}<h1>{E(name)}</h1><p class="lead2">{E(intro)}</p>{cta(f"{key}: I would like help with {name}.")}
+<h2 id="offer">What we offer</h2>{lst_html}<h2 id="how">How we work</h2><div class="grid">{wsteps}</div>{relh}</div></section>'''+cband(f'{key}: I would like help with {name}.')
     page(f'/services/{slug}/',f'{name} in Kenya | {NAME}',intro[:155],body,[{"@context":"https://schema.org","@type":"Service","name":name,"provider":{"@type":"ProfessionalService","name":NAME,"url":URL},"areaServed":"Kenya","description":intro}])
 # ---------- GUIDES
 tags=sorted({p['tag'] for p in POSTS})
@@ -148,6 +172,23 @@ terms=f'''<section class="pg"><div class="w art">{crumbs([("Home","/"),("Terms a
 <h2>No guarantee of outcome</h2><p>Approvals, registrations, licences, certificates and upgrades are decided by the relevant authority. We do not guarantee any outcome or processing time.</p></div></section>'''
 page('/terms/',f'Terms and disclaimer | {NAME}','Terms and disclaimer for JC Consultancy Services.',terms)
 write('/404.html',head('Page not found | '+NAME,'Page not found','/404.html')+header()+'<section class="pg"><div class="w"><h1>Page not found</h1><p class="lead2">That page does not exist or has moved.</p><a class="btn g" href="/">Go to the home page</a> <a class="btn n" href="/services/">See our services</a></div></section>'+footer())
+# ---------- NCA TOOLS
+mk=[("Staff qualifications",34),("Financial status",30),("Firm’s experience",16),("Equipment owned",15),("Office and service facilities",3),("Branch offices",2)]
+mkh=''.join(f'<label>{E(n)} (max {m})<input class="inp mk" data-max="{m}" inputmode="numeric" placeholder="0 to {m}"></label>' for n,m in mk)
+checker=f'''<section class="pg"><div class="w art">{crumbs([("Home","/"),("NCA tools",None),("Class checker",None)])}<h1>NCA class checker</h1><p class="lead2">Two quick estimates, built from NCA’s published value limits and scoring. They help you plan; NCA alone decides your category.</p>
+<div class="tool" id="t1"><h2>What class does my project need?</h2><label>Type of work<select id="wt" class="inp"><option value="b">Building works</option><option value="s">Specialist contractors (electrical, mechanical)</option><option value="r">Roads, water and other civil works</option></select></label><label>Contract value (KES)<input id="pv" class="inp" inputmode="numeric" placeholder="e.g. 45000000"></label><div class="res" id="o1"></div></div>
+<div class="tool" id="t2"><h2>What class do my marks point to?</h2><p>NCA scores a firm out of 100 marks across six areas. Enter your own estimate for each area, and see which category the total falls in.</p><div class="row2">{mkh}</div><div class="res" id="o2"></div></div>
+<p class="note">These are estimates only. NCA’s detailed marking and its mandatory requirements decide the result, and its criteria can change. We can review your position and tell you where you stand.</p>
+<div class="cbox"><p><b>Want a proper assessment?</b> We will check your firm against NCA’s criteria and tell you what to improve.</p>{cta("UPGRADE: I would like an NCA class assessment.")}</div>
+<p><a class="lnk" href="/guides/nca-upgrade/">Read the NCA class upgrade guide &rsaquo;</a></p></div></section><script>window.NCA={json.dumps(NCAJS)};</script>'''
+page('/tools/nca-class-checker/',f'NCA class checker | {NAME}','Estimate which NCA contractor category a project needs, and which category your marks point to, using NCA’s published value limits and scoring.',checker)
+rows=''.join(f"<tr><td>{c[0]}</td><td>{c[3]}</td><td>{E(c[4][0].upper()+c[4][1:])}</td><td>{kes(c[5])}</td><td>{kes(c[6])}</td><td>{kes(c[7])}</td><td>{c[8]:,}</td><td>{c[9]:,}</td></tr>" for c in reversed(CL))
+comp=f'''<section class="pg"><div class="w">{crumbs([("Home","/"),("NCA tools",None),("Compare classes",None)])}<h1>Compare NCA classes</h1><p class="lead2">All eight contractor categories side by side: the marks NCA expects, the director qualification, the value limit for each type of work, and NCA’s published fees.</p>
+<div class="tw"><table><thead><tr><th>Class</th><th>Marks</th><th>Director qualification</th><th>Building</th><th>Specialist</th><th>Roads and civil</th><th>Registration fee (KES)</th><th>Annual licence (KES)</th></tr></thead><tbody>{rows}</tbody></table></div>
+<p class="note">Sources: NCA Contractor Application Form, Upgrade/Downgrade page and Schedule of Fees (fees checked 21 December 2026). Value limits are per contract. These are NCA’s fees, not our service fees, and they can change, so confirm with NCA before you pay. The qualification shown is for at least one director.</p>
+<div class="cbox"><p><b>Not sure which class fits you?</b> Try the checker, or message us.</p><a class="btn g" href="/tools/nca-class-checker/">Open the class checker</a>{cta("NCA: I would like advice on my NCA class.","Message us")}</div>
+<p><a class="lnk" href="/guides/nca-upgrade/">Read the class upgrade guide &rsaquo;</a> &nbsp; <a class="lnk" href="/guides/nca-license-renewal/">NCA licence renewal and fees &rsaquo;</a></p></div></section>'''
+page('/tools/compare-nca-classes/',f'Compare NCA classes | {NAME}','Compare all eight NCA contractor categories: marks, director qualification, value limits and published fees.',comp)
 # ---------- ASSETS
 A=os.path.join(OUT,'assets'); os.makedirs(A,exist_ok=True)
 open(os.path.join(A,'style.css'),'w').write(CSS); open(os.path.join(A,'site.js'),'w').write(JS)

@@ -2,5 +2,9 @@ __pycache__/
 *.pyc
 .DS_Store
 
+# Local environments and deployment state
 .venv/
 .wrangler/
+
+# Local backup files
+*.bak

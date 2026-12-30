@@ -8,6 +8,9 @@ A static website built from `content.json` by `build_site.py`. The finished site
     site/               generated website (this is what gets published)
     .github/workflows/  rebuilds site/ automatically when content changes
 
+## What is on the site
+Apple-style layout: a slim bar with the menu spread across it, stacked home panels, a guides carousel, a sticky sub-navigation bar on service pages and a directory footer. Two NCA tools are built in: a class checker (`/tools/nca-class-checker/`) and a comparison table (`/tools/compare-nca-classes/`). Their data (marks, value limits, fees) is the `CL` list in `build_site.py`; update it if NCA changes its criteria or fees.
+
 ## One-time setup
 
 ### 1. Put it on GitHub
