@@ -131,7 +131,7 @@ for p in POSTS:
     relh=f'<h2>Related guides</h2><div class="grid g3">{"".join(guide_card(q) for q in rel)}</div>' if rel else ''
     iso=d(p['date']).strftime('%Y-%m-%d')
     body=f'''<article class="w art">{crumbs([("Home","/"),("Guides","/guides/"),(p["title"],None)])}<span class="tag">{E(p["tag"])}</span><h1>{E(p["title"])}</h1><p class="meta">By Philip Ndung’u &middot; <time datetime="{iso}">{p["date"]}</time></p>{fixlinks(p["body"])}
-<div class="cbox"><p><b>Need help with this?</b> We will tell you what to prepare and help you file.</p>{cta(f"Hello JC Consultancy, I read your guide: {p['title']}. I need help.")}<a class="btn o" href="mailto:{EMAIL}">Send us an email</a></div>{relh}</article>'''
+<div class="cbox"><p><b>Need help with this?</b> We will tell you what to prepare and help you file.</p>{cta(f"Hello JC Consultancy, I read your guide: {p['title']}. I need help.")}</div>{relh}</article>'''
     page(f'/guides/{p["id"]}/',f'{p["title"]} | {NAME}',p['ex'][:158],body,[{"@context":"https://schema.org","@type":"Article","headline":p['title'],"datePublished":iso,"author":{"@type":"Person","name":"Philip Ndung’u"},"publisher":{"@type":"Organization","name":NAME},"description":p['ex']}])
 # ---------- ABOUT, FOUNDER, FAQ, CONTACT, LEGAL
 about=f'''<section class="pg"><div class="w">{crumbs([("Home","/"),("About",None)])}<h1>About {NAME}</h1><p class="lead2">Technology-minded professionals who make business compliance simple.</p><div class="two"><div>
