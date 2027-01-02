@@ -6,7 +6,7 @@ HERE=os.path.dirname(os.path.abspath(__file__))
 OUT=os.path.join(HERE,'site')
 DOMAIN=os.environ.get('JC_DOMAIN','jcconsultancy.co.ke')
 URL='https://'+DOMAIN
-PHONE='0735 849 506'; TEL='+254735849506'; WA='254735849506'; EMAIL=os.environ.get('JC_EMAIL','jconsultantsservices@gmail.com')
+PHONE='0735 849 506'; TEL='+254727264621'; CALL_PHONE='0727 264 621'; WA='254735849506'; EMAIL=os.environ.get('JC_EMAIL','jconsultantsservices@gmail.com')
 NAME='JC Consultancy Services'; TAG='Compliance made simple.'
 shutil.rmtree(OUT,ignore_errors=True)
 C=json.load(open(os.path.join(HERE,'content.json'),encoding='utf-8'))
@@ -51,7 +51,7 @@ def footer():
     gd=''.join(f'<li><a href="/guides/{p["id"]}/">{E(p["title"].split(":")[0])}</a></li>' for p in POP)
     return f'''</main><footer class="ft"><div class="w"><p class="fn">{NAME} is an independent consultancy and is not affiliated with KRA, NCA, NTSA, BRS or eCitizen; we assist clients with their applications. Fees charged by government bodies are set by them and are separate from our service fee. Guides and tools are general information built from official documents and are not legal advice. Requirements, categories and fees can change, so confirm current details with us or the relevant authority. The class checker gives an estimate only: NCA alone decides your category.</p>
 <div class="fdir"><div><b>Services</b><ul>{sv}</ul></div><div><b>NCA tools</b><ul>{nt}<li><a href="/services/nca/">NCA services</a></li></ul></div><div><b>Popular guides</b><ul>{gd}<li><a href="/guides/">All guides</a></li></ul></div><div><b>Company</b><ul><li><a href="/about/">About</a></li><li><a href="/about/founder/">Founder</a></li><li><a href="/faq/">FAQs</a></li><li><a href="/contact/">Contact</a></li></ul></div>
-<div><b>Contact us</b><ul><li><a href="{wa('Hello JC Consultancy, I would like some help.')}" target="_blank" rel="noopener">WhatsApp {PHONE}</a></li><li><a href="tel:{TEL}">Call {PHONE}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li></ul></div></div>
+<div><b>Contact us</b><ul><li><a href="{wa('Hello JC Consultancy, I would like some help.')}" target="_blank" rel="noopener">WhatsApp {PHONE}</a></li><li><a href="tel:{TEL}">Call {CALL_PHONE}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li></ul></div></div>
 <div class="fbot"><span>&copy; 2026 {NAME}. All rights reserved. {TAG}</span><span><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms and disclaimer</a><a href="/sitemap.xml">Site map</a><a href="/">Kenya</a></span></div></div></footer>
 <a class="fab" href="{wa('Hello JC Consultancy, I would like some help.')}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">&#128172;</a><button class="top" aria-label="Back to top" hidden>&#8593;</button><script src="/assets/site.js" defer></script></body></html>'''
 def write(path,content):
@@ -63,9 +63,10 @@ def crumbs(items):
 def page(path,title,desc,body,jsonld=None):
     write(path,head(title,desc,path,jsonld)+header()+body+footer())
 def cta(msg,label='Message us on WhatsApp'):
-    return f'<a class="btn g" href="{wa(msg)}" target="_blank" rel="noopener">{label}</a><a class="btn o" href="tel:{TEL}">Call {PHONE}</a>'
-def cband(msg,title='Not sure where to start?',sub='Tell us what you need and we will tell you what to prepare.'):
-    return f'<section class="band"><div class="w"><h2>{title}</h2><p>{sub}</p>{cta(msg)}</div></section>'
+    return f'<a class="btn g" href="{wa(msg)}" target="_blank" rel="noopener">{label}</a><a class="btn o" href="tel:{TEL}">Call {CALL_PHONE}</a>'
+def cband(msg,title='Not sure where to start?',sub='Tell us what you need and we will tell you what to prepare.',email=False):
+    actions=cta(msg)+(f'<a class="btn o" href="mailto:{EMAIL}">Send us an email</a>' if email else '')
+    return f'<section class="band"><div class="w"><h2>{title}</h2><p>{sub}</p>{actions}</div></section>'
 def lst(items):
     out='<ul class="sl">'
     for x in items:
@@ -87,21 +88,21 @@ NCAJS={"cl":[{"n":c[0],"lo":c[1],"hi":c[2],"m":c[3],"q":c[4],"lim":{"b":c[5],"s"
 def kes(v): return 'No limit' if v is None else ('KES %d million'%(v//M))
 rungs=''.join(f'<div class="rung" style="height:{70+i*17}px;background:{col}">{c[0]}<small>{"No limit" if c[5] is None else "%dM"%(c[5]//M)}</small></div>' for i,(c,col) in enumerate(zip(CL,['#00a4b5','#00ac96','#3cb46e','#8dc63f','#c8c828','#f7be1e','#f7941d','#eb6428'])))
 def panel(h,sub,links,visual='',alt=False,extra=''):
-    return f'<section class="pnl{" alt" if alt else ""}"><h2>{h}</h2><p class="ps">{sub}</p><div class="pl">{links}</div>{visual}</section>'
+    return f'<section class="pnl{" alt" if alt else ""}"><div class="w"><h2>{h}</h2><p class="ps">{sub}</p><div class="pl">{links}</div>{visual}</div></section>'
 def pair(slug,msg,more=None):
     return f'<a class="btn g" href="{wa(msg)}" target="_blank" rel="noopener">Message us</a><a class="lnk" href="{more or "/services/"+slug+"/"}">Learn more &rsaquo;</a>'
 chips=lambda xs:'<div class="chs">'+''.join(f'<span>{E(x)}</span>' for x in xs)+'</div>'
-hero=f'''<section class="pnl hero"><h1>Tender-ready, step by step.</h1><p class="ps">Register. Comply. Qualify. Bid.</p><div class="pl"><a class="btn g" href="{wa('Hello JC Consultancy, I would like help getting tender-ready.')}" target="_blank" rel="noopener">Message us</a><a class="lnk" href="/services/">Explore services &rsaquo;</a></div>
-<div class="path"><a href="/services/company-registry/"><b>1</b>Register</a><a href="/services/tax-compliance/"><b>2</b>Comply</a><a href="/services/nca/"><b>3</b>Qualify</a><a href="/guides/agpo-explained/"><b>4</b>Bid</a></div></section>'''
+hero=f'''<section class="pnl hero"><div class="w"><h1>Tender-ready, step by step.</h1><p class="ps">Register. Comply. Qualify. Bid.</p><div class="pl"><a class="btn g" href="{wa('Hello JC Consultancy, I would like help getting tender-ready.')}" target="_blank" rel="noopener">Message us</a><a class="lnk" href="/services/">Explore services &rsaquo;</a></div>
+<div class="path"><a href="/services/company-registry/"><b>1</b>Register</a><a href="/services/tax-compliance/"><b>2</b>Comply</a><a href="/services/nca/"><b>3</b>Qualify</a><a href="/guides/agpo-explained/"><b>4</b>Bid</a></div></div></section>'''
 nca_p=panel('Know your NCA class.','Eight categories. One ladder. See where you stand.',f'<a class="btn g" href="/tools/nca-class-checker/">Check your class</a><a class="lnk" href="/tools/compare-nca-classes/">Compare classes &rsaquo;</a>',f'<div class="ladder">{rungs}</div>')
 reg_p=panel('Registered. Properly.','Companies, LLPs, business names, returns and conversions.',pair('company-registry','COMPANY: I would like help with Company Registry.'),chips(['Private company','LLP','Business name','CBO','Annual returns','Beneficial ownership','Conversions','Liquidation']),alt=True)
 t_tax=panel('Tax &amp; Compliance','KRA PIN, eTIMS and returns, done right.',pair('tax-compliance','TAX: I would like help with Tax and Compliance.'),chips(['KRA PIN','eTIMS','Individual returns','Company returns','VAT returns']))
 t_agpo=panel('AGPO. Reserved for you.','Youth, women and persons with disabilities.',f'<a class="lnk" href="/guides/agpo-youth/">Youth &rsaquo;</a><a class="lnk" href="/guides/agpo-women/">Women &rsaquo;</a><a class="lnk" href="/guides/agpo-pwd/">PWD &rsaquo;</a>',chips(['30% of public buying','Original scans','Tax compliant']))
 t_dir=panel('Directors &amp; Shareholders','Changes, shares and exits, filed correctly.',pair('directors-shareholders','DIRECTORS: I would like help with Directors and Shareholders.'),chips(['Add a director','Share allocation','Share reallocation','Director exit']))
 t_ntsa=panel('NTSA Services','Licences, logbooks and inspections.',pair('ntsa','NTSA: I would like help with NTSA services.'),chips(['Driving licence','eLogbook','Transfers','Duplicate logbook','Inspection']))
-gallery=f'<section class="pnl alt"><h2>Guides</h2><p class="ps">Plain-language guides built from official documents.</p><div class="car" id="gcar">{"".join(guide_card(p) for p in POSTS[:10])}</div><div class="cctl" data-for="gcar"><button class="cb" data-d="-1" aria-label="Previous">&lsaquo;</button><button class="cb" data-d="1" aria-label="Next">&rsaquo;</button></div><p style="margin:16px 0 0"><a class="lnk" href="/guides/">See all guides &rsaquo;</a></p></section>'
+gallery=f'<section class="pnl alt"><div class="w"><h2>Guides</h2><p class="ps">Plain-language guides built from official documents.</p><div class="car" id="gcar">{"".join(guide_card(p) for p in POSTS[:10])}</div><div class="cctl" data-for="gcar"><button class="cb" data-d="-1" aria-label="Previous">&lsaquo;</button><button class="cb" data-d="1" aria-label="Next">&rsaquo;</button></div><p style="margin:16px 0 0"><a class="lnk" href="/guides/">See all guides &rsaquo;</a></p></div></section>'
 facts='<section class="pnl"><div class="w"><div class="facts"><div><b>Founder-led</b><span>Philip Ndung’u, with over a decade in ICT</span></div><div><b>Since 2019</b><span>Serving clients across Kenya</span></div><div><b>Official sources</b><span>Guides cite BRS and NCA documents</span></div><div><b>Checked before filing</b><span>We review every document first</span></div></div></div></section>'
-home=f'<div class="promo">Not sure which NCA class fits your business?<a href="/tools/nca-class-checker/">Try the class checker &rsaquo;</a></div>'+hero+nca_p+reg_p+f'<div class="two-up">{t_tax}{t_agpo}</div><div class="two-up">{t_dir}{t_ntsa}</div>'+gallery+facts+cband('Hello JC Consultancy, I would like to get started.','Ready to start?','Message us and we will tell you what to prepare.')
+home=f'<div class="promo">Not sure which NCA class fits your business?<a href="/tools/nca-class-checker/">Try the class checker &rsaquo;</a></div>'+hero+nca_p+reg_p+f'<div class="two-up">{t_tax}{t_agpo}</div><div class="two-up">{t_dir}{t_ntsa}</div>'+gallery+facts+cband('Hello JC Consultancy, I would like to get started.','Ready to start?','Message us and we will tell you what to prepare.',email=True)
 page('/',f'{NAME} | Company registry, tax, NCA and NTSA services in Kenya','Company registration, KRA and tax compliance, NCA contractor services, AGPO support and NTSA services across Kenya. Compliance made simple.',home,[ORG])
 # ---------- SERVICES
 hub=''.join(f'<a class="card tile" href="/services/{s}/"><h3>{E(n)}</h3><p>{E(i)}</p><span class="more">{len([x for x in SMAP[n] if x[0]!="#"])} services &rarr;</span></a>' for s,n,k,i,t in CATS)
@@ -125,13 +126,13 @@ for slug,name,key,intro,tags in CATS:
 tags=sorted({p['tag'] for p in POSTS})
 chips='<button class="chip on" data-t="All">All</button>'+''.join(f'<button class="chip" data-t="{E(t)}">{E(t)}</button>' for t in tags)
 cards=''.join(f'<div class="gcw" data-t="{E(p["tag"])}" data-s="{E((p["title"]+" "+p["ex"]).lower())}">{guide_card(p)}</div>' for p in POSTS)
-page('/guides/',f'Guides | {NAME}','Plain-language guides on company registration, NCA, tax and NTSA services in Kenya, built from official documents.',f'<section class="pg"><div class="w">{crumbs([("Home","/"),("Guides",None)])}<h1>Guides</h1><p class="lead2">Plain-language guides built from official BRS and NCA documents.</p><input id="gs" class="inp" placeholder="Search guides..." aria-label="Search guides"><div class="chips" id="gchips">{chips}</div><div class="grid g3" id="gl">{cards}</div><p id="gnone" class="note" hidden>No guides match your search.</p></div></section>')
+page('/guides/',f'Guides | {NAME}','Plain-language guides on company registration, NCA, tax and NTSA services in Kenya, built from official documents.',f'<section class="pg"><div class="w">{crumbs([("Home","/"),("Guides",None)])}<h1>Guides</h1><p class="lead2">Plain-language guides built from official BRS and NCA documents.</p><input id="gs" class="inp" placeholder="Search guides..." aria-label="Search guides"><div class="chips" id="gchips">{chips}</div><div class="guide-marquee"><div class="guide-track" id="gl"><div class="guide-group">{cards}</div></div></div><p id="gnone" class="note" hidden>No guides match your search.</p></div></section>')
 for p in POSTS:
     rel=[q for q in POSTS if q['tag']==p['tag'] and q['id']!=p['id']][:3]
     relh=f'<h2>Related guides</h2><div class="grid g3">{"".join(guide_card(q) for q in rel)}</div>' if rel else ''
     iso=d(p['date']).strftime('%Y-%m-%d')
     body=f'''<article class="w art">{crumbs([("Home","/"),("Guides","/guides/"),(p["title"],None)])}<span class="tag">{E(p["tag"])}</span><h1>{E(p["title"])}</h1><p class="meta">By Philip Ndung’u &middot; <time datetime="{iso}">{p["date"]}</time></p>{fixlinks(p["body"])}
-<div class="cbox"><p><b>Need help with this?</b> We will tell you what to prepare and help you file.</p>{cta(f"Hello JC Consultancy, I read your guide: {p['title']}. I need help.")}</div>{relh}</article>'''
+<div class="cbox"><p><b>Need help with this?</b> We will tell you what to prepare and help you file.</p>{cta(f"Hello JC Consultancy, I read your guide: {p['title']}. I need help.")}<a class="btn o" href="mailto:{EMAIL}">Send us an email</a></div>{relh}</article>'''
     page(f'/guides/{p["id"]}/',f'{p["title"]} | {NAME}',p['ex'][:158],body,[{"@context":"https://schema.org","@type":"Article","headline":p['title'],"datePublished":iso,"author":{"@type":"Person","name":"Philip Ndung’u"},"publisher":{"@type":"Organization","name":NAME},"description":p['ex']}])
 # ---------- ABOUT, FOUNDER, FAQ, CONTACT, LEGAL
 about=f'''<section class="pg"><div class="w">{crumbs([("Home","/"),("About",None)])}<h1>About {NAME}</h1><p class="lead2">Technology-minded professionals who make business compliance simple.</p><div class="two"><div>
@@ -153,8 +154,12 @@ page('/faq/',f'FAQs | {NAME}','Answers to common questions about working with JC
 opts=''.join(f'<option value="{E(k.lower())}">{E(n)}</option>' for s,n,k,i,t in CATS)+'<option value="other">Other / not sure</option>'
 contact=f'''<section class="pg"><div class="w">{crumbs([("Home","/"),("Contact",None)])}<h1>Contact us</h1><p class="lead2">Tell us what you need. It opens a WhatsApp chat with your details ready to send, or you can send the same message by email.</p>
 <div class="two"><form id="qf" class="qf" onsubmit="return false"><label>Your name<input id="qn" class="inp" autocomplete="name"></label><label>Service needed<select id="qs" class="inp">{opts}</select></label><label>County or town<input id="qc" class="inp"></label><label>Is your business already registered?<select id="qr" class="inp"><option>Yes</option><option>No</option><option>Not sure</option></select></label><label>Anything else we should know?<textarea id="qm" class="inp" rows="3"></textarea></label>
-<a id="qwa" class="btn g" href="{wa('Hello JC Consultancy, I need help.')}" target="_blank" rel="noopener">Send on WhatsApp</a><a id="qem" class="btn n" href="mailto:{EMAIL}">Send by email</a></form>
-<aside><div class="card"><h3>Reach us directly</h3><p><a href="tel:{TEL}">Call {PHONE}</a><br><a href="{wa('Hello JC Consultancy, I would like some help.')}" target="_blank" rel="noopener">WhatsApp {PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p><p>We serve clients across Kenya, mostly remotely.</p></div></aside></div></div></section>'''
+<a id="qwa" class="btn g" href="{wa('Hello JC Consultancy, I need help.')}" target="_blank" rel="noopener">Send on WhatsApp</a><a id="qem" class="btn n" href="mailto:{EMAIL}">Send by email</a><a id="qcall" class="btn o" href="tel:{TEL}">Call Us</a></form>
+<aside><div class="card"><h3>Reach us directly</h3><div class="direct-links">
+<a class="direct-link whatsapp-link" href="{wa('Hello JC Consultancy, I would like some help.')}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.6A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8.5 8.2c.5 3 2.3 4.8 5.3 5.8l1.2-1.3 2 1c-.2 1.4-1.1 2.1-2.5 2-3.8-.5-7.3-4-7.8-7.8-.1-1.4.6-2.3 2-2.5l1 2Z"/></svg><span><b>Send on WhatsApp:</b> {PHONE}</span></a>
+<a class="direct-link" href="mailto:{EMAIL}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/></svg><span><b>Send by email:</b> {EMAIL}</span></a>
+<a class="direct-link" href="tel:{TEL}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a14 14 0 0 1-8-8l2-2-2-5Z"/></svg><span><b>Call Us:</b> {CALL_PHONE}</span></a>
+</div><p>We serve clients across Kenya, mostly remotely.</p></div></aside></div></div></section>'''
 page('/contact/',f'Contact and quotes | {NAME}','Request a quote or ask a question: WhatsApp, call or email JC Consultancy Services.',contact,[ORG])
 priv=f'''<section class="pg"><div class="w art">{crumbs([("Home","/"),("Privacy policy",None)])}<h1>Privacy policy</h1><p class="meta">Last updated: 27 December 2026</p>
 <p>{NAME} respects your privacy. This policy explains what information we handle and why. It is a general statement and should be reviewed by a qualified professional before you rely on it.</p>
@@ -207,6 +212,6 @@ for root,_,fs in os.walk(OUT):
             rel=os.path.relpath(root,OUT); urls.append('/' if rel=='.' else '/'+rel+'/')
 sm='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{URL}{u}</loc><lastmod>2026-12-27</lastmod></url>' for u in sorted(urls))+'</urlset>'
 open(os.path.join(OUT,'sitemap.xml'),'w').write(sm)
-open(os.path.join(OUT,'_headers'),'w').write('/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n\n/assets/*\n  Cache-Control: public, max-age=2592000\n')
+open(os.path.join(OUT,'_headers'),'w').write('/*\n  Cache-Control: no-cache, must-revalidate\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n')
 open(os.path.join(OUT,'robots.txt'),'w').write(f'User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n')
 print('pages:',len(urls),'domain:',DOMAIN)

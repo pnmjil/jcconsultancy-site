@@ -64,3 +64,52 @@ details.grp{background:var(--soft);border:1px solid var(--line);border-radius:14
 .nav{display:none;position:fixed;left:0;right:0;top:calc(var(--sa) + var(--hh));bottom:0;background:var(--bg);flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:10px 20px calc(24px + var(--sb));overflow:auto}.nav.open{display:flex}
 .nav>a,.ddt{padding:14px 0;font-size:18px;border-bottom:1px solid var(--line);opacity:1;display:block}.nav .mq{margin-top:16px;text-align:center;border:0!important}.dd{display:block;padding:0;margin:0}.dd .menu{position:static;box-shadow:none;border:0;padding:0 0 0 14px;min-width:0}.dd:hover .menu{display:none}.dd.open .menu{display:flex}
 .two{grid-template-columns:1fr}.fdir{grid-template-columns:1fr 1fr}.two-up{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.row2{grid-template-columns:1fr}}
+
+
+/* Guides page: continuously scrolling horizontal gallery */
+.guide-marquee{
+ width:100%;
+ margin-top:22px;
+ overflow-x:auto;
+ overflow-y:hidden;
+ scrollbar-width:none;
+ -ms-overflow-style:none;
+ cursor:grab;
+ scroll-behavior:auto;
+ overscroll-behavior-x:contain;
+ touch-action:pan-x;
+}
+.guide-marquee::-webkit-scrollbar{display:none}
+.guide-marquee.is-dragging{cursor:grabbing;user-select:none}
+.guide-track{
+ display:flex;
+ width:max-content;
+ gap:0;
+ padding:2px 0 18px;
+}
+.guide-group{
+ display:flex;
+ flex:0 0 auto;
+ gap:20px;
+ padding-right:20px;
+}
+.guide-group .gcw{
+ flex:0 0 clamp(300px,36vw,420px);
+ min-width:0;
+}
+.guide-group .gcw[hidden]{display:none!important}
+.guide-group .gc{height:100%}
+@media(max-width:700px){
+ .guide-group{gap:14px;padding-right:14px}
+ .guide-group .gcw{flex-basis:82vw}
+}
+@media(prefers-reduced-motion:reduce){
+ .guide-marquee{scroll-behavior:auto}
+}
+
+/* Direct contact links */
+.direct-links{display:grid;gap:14px;margin:14px 0 18px}
+.direct-link{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text);overflow-wrap:anywhere}
+.direct-link:hover{text-decoration:underline}
+.direct-link svg{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.direct-link.whatsapp-link svg{color:#25d366}
