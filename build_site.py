@@ -116,7 +116,7 @@ for slug,name,key,intro,tags in CATS:
     rel=[p for p in POSTS if p['tag'] in tags]
     relh=f'<h2>Related guides</h2><div class="grid g3">{"".join(guide_card(p) for p in rel[:6])}</div>' if rel else ''
     wsteps=''.join(f'<div class="card"><span class="num sm">{i+1}</span><h3>{t}</h3><p>{x}</p></div>' for i,(t,x) in enumerate(work))
-    sub=f'<div class="sub"><div class="subin"><b>{E(name)}</b><nav><a href="#overview">Overview</a><a href="#offer">What we offer</a><a href="#how">How we work</a>'+('<a href="#guides">Guides</a>' if rel else '')+f'</nav><a class="btn g sm" href="{wa(f"{key}: I would like help with {name}.")}" target="_blank" rel="noopener">Message us</a></div></div>'
+    sub=f'<div class="sub"><div class="subin"><b>{E(name)}</b><nav><a href="#overview">Overview</a><a href="#offer">What we offer</a><a href="#how">How we work</a>'+('<a href="#guides">Guides</a>' if rel else '')+f'</nav><a class="btn g sm" href="{wa(f"{key}: I would like help with {name}.")}" target="_blank" rel="noopener">Message us</a><a class="btn o sm" href="tel:{TEL}">Call</a><a class="btn n sm" href="mailto:{EMAIL}">Email us</a></div></div>'
     relh=relh.replace('<h2>','<h2 id="guides">',1) if rel else ''
     body=sub+f'''<section class="pg" id="overview"><div class="w">{crumbs([("Home","/"),("Services","/services/"),(name,None)])}<h1>{E(name)}</h1><p class="lead2">{E(intro)}</p>{cta(f"{key}: I would like help with {name}.")}
 <h2 id="offer">What we offer</h2>{lst_html}<h2 id="how">How we work</h2><div class="grid">{wsteps}</div>{relh}</div></section>'''+cband(f'{key}: I would like help with {name}.',email=(slug=='company-registry'))
